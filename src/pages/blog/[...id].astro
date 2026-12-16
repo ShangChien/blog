@@ -54,7 +54,7 @@ const { Content, headings } = await render(post);
 <Layout title={post.data.title} description={post.data.description}>
   <Container>
     <div class="animate">
-      <BackToPrevious href="/blog">Back to blog</BackToPrevious>
+      <BackToPrevious href="/blog">返回文章列表</BackToPrevious>
     </div>
     <div class="my-10 space-y-1">
       <div class="animate flex items-center gap-1.5">
@@ -64,7 +64,7 @@ const { Content, headings } = await render(post);
         &bull;
         {
           post.body && (
-            <div class="font-base text-sm">{readingTime(post.body)}</div>
+            <div class="font-base text-sm">{readingTime(post.body, "zh")}</div>
           )
         }
       </div>
@@ -86,7 +86,7 @@ const { Content, headings } = await render(post);
         ) : null
       }
     </div>
-    {headings.length > 0 && <TableOfContents headings={headings} />}
+    {headings.length > 0 && <TableOfContents headings={headings} locale="zh" />}
     <article class="animate">
       <Content />
       <div class="mt-24">

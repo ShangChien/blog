@@ -24,7 +24,8 @@ pnpm preview
 - Blog posts live in `src/content/posts`.
 - Projects live in `src/content/portfolio`.
 - Site metadata lives in `src/consts.ts`.
-- The online resume page is `src/pages/resume.astro`.
+- Homepage copy and research links live in `src/data/profile.ts` for `/` and `/en`.
+- Edit `src/content/resume/zh.md` and `src/content/resume/en.md` for the online resumes. Run `pnpm resume:pdf` to refresh both Markdown and PDF downloads in `public/`, then `pnpm build` to include the new downloads in `dist/`.
 
 ## Deployment
 

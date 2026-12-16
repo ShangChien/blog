@@ -1,11 +1,13 @@
 ---
+import { getCollection } from "astro:content";
+import ArrowCard from "@components/ArrowCard.astro";
 import Container from "@components/Container.astro";
 import EmailLink from "@components/EmailLink.astro";
 import Link from "@components/Link.astro";
 import Layout from "@layouts/Layout.astro";
 import { SITE, SOCIALS } from "@consts";
 import type { Locale } from "@lib/i18n";
-import { profile } from "@data/profile";
+import { highlights, profile } from "@data/profile";
 
 type Props = {
   locale: Locale;
@@ -14,84 +16,159 @@ type Props = {
 const { locale } = Astro.props;
 const content = profile[locale];
 const siteTitle = SITE.TITLE;
+const resume = locale === "zh" ? "/resume" : "/resume/en";
+
+const recentPosts = (await getCollection("blog"))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
 ---
 
-<Layout title={content.homeTitle} description={content.homeDescription}>
+<Layout
+  locale={locale}
+  image="/loom-architecture.png"
+  title={content.homeTitle}
+  description={content.homeDescription}
+>
   <Container>
     <aside data-pagefind-ignore>
-      <h1
-        class="max-w-3xl text-3xl leading-tight font-semibold text-black sm:text-5xl dark:text-white"
-      >
-        {content.name}
-      </h1>
-      <div class="space-y-20">
-        <section
-          class="grid gap-8 pt-6 md:grid-cols-[1.1fr_0.9fr] md:items-center"
-        >
-          <article class="space-y-5 text-base leading-8">
-            <p class="text-xl leading-9 text-black/80 dark:text-white/80">
-              {content.intro}
-            </p>
-            <p>{content.summary}</p>
-            <p>{content.philosophy}</p>
-            <div class="not-prose flex flex-wrap gap-3 pt-2">
-              <Link href="/resume">{content.actions.resume}</Link>
-              <span class="text-black/25 dark:text-white/25">/</span>
-              <Link href="/projects">{content.actions.projects}</Link>
-              <span class="text-black/25 dark:text-white/25">/</span>
-              <Link href="/blog">{content.actions.blog}</Link>
-            </div>
-          </article>
-          <figure
-            class="animate overflow-hidden rounded-lg border border-black/10 bg-neutral-50 shadow-sm dark:border-white/15 dark:bg-neutral-900"
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <div class="space-y-1.5">
+          <h1
+            class="max-w-3xl text-3xl leading-tight font-semibold tracking-tight text-black sm:text-5xl dark:text-white"
           >
-            <img
-              src="/platform-hero.png"
-              alt="Abstract molecular graph and database table interface"
-              class="aspect-[4/3] w-full object-cover"
-              loading="eager"
-            />
-          </figure>
+            {content.name}
+          </h1>
+          <p class="text-sm font-medium text-black/60 dark:text-white/60">
+            {content.subtitle}
+          </p>
+        </div>
+        <Link href={locale === "zh" ? "/en" : "/"}>
+          {locale === "zh" ? "English version →" : "中文主页 →"}
+        </Link>
+      </div>
+
+      <div class="space-y-14">
+        <section class="space-y-4 pt-6 text-base leading-8">
+          <p
+            class="text-xl leading-9 font-medium text-black/85 dark:text-white/85"
+          >
+            {content.intro}
+          </p>
+          <p>{content.summary}</p>
+          <p>{content.philosophy}</p>
+          <div
+            class="not-prose flex flex-wrap items-center gap-2.5 pt-2 text-sm"
+          >
+            <a
+              href={resume}
+              class="inline-flex h-9 items-center rounded-sm border border-black/20 bg-black/[0.03] px-3.5 font-medium text-black transition-colors duration-300 ease-in-out hover:bg-black/[0.08] dark:border-white/25 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.12]"
+            >
+              {content.actions.resume}
+            </a>
+            <a
+              href="/projects"
+              class="inline-flex h-9 items-center rounded-sm border border-black/15 px-3.5 transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white"
+            >
+              {content.actions.projects}
+            </a>
+            <a
+              href="/blog"
+              class="inline-flex h-9 items-center rounded-sm border border-black/15 px-3.5 transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white"
+            >
+              {content.actions.blog}
+            </a>
+          </div>
         </section>
 
         <section
-          class="animate grid gap-4 border-y border-black/10 py-10 sm:grid-cols-3 dark:border-white/15"
+          class="animate grid grid-cols-1 gap-6 border-y border-black/10 py-6 sm:grid-cols-3 dark:border-white/15"
         >
           {
             content.stats.map((stat) => (
-              <article>
-                <div class="text-2xl font-semibold text-black dark:text-white">
+              <div>
+                <div class="text-2xl font-semibold tracking-tight text-black dark:text-white">
                   {stat.value}
                 </div>
-                <p class="text-sm">{stat.label}</p>
-              </article>
+                <p class="mt-1 text-sm leading-6">{stat.label}</p>
+              </div>
             ))
           }
         </section>
 
         <section class="animate space-y-6">
+          <h2 class="text-xl font-semibold text-black dark:text-white">
+            {content.highlightsHeading}
+          </h2>
+          <ul class="divide-y divide-black/10 dark:divide-white/15">
+            {
+              highlights.map((work) => (
+                <li class="space-y-2.5 py-5 first:pt-0 last:pb-0">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <div class="space-y-1">
+                      <h3 class="font-semibold text-black dark:text-white">
+                        {work[locale].title}
+                      </h3>
+                      <p class="font-mono text-xs text-black/55 dark:text-white/55">
+                        {work[locale].meta}
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                      {work.links.map(({ href, label }) => (
+                        <Link href={href} external={href.startsWith("https:")}>
+                          {label[locale]}{" "}
+                          {href.startsWith("https:") ? "↗" : "→"}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                  <p class="text-sm leading-7">{work[locale].summary}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="animate space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-y-2">
-            <h2 class="font-semibold text-black dark:text-white">
+            <h2 class="text-xl font-semibold text-black dark:text-white">
               {content.projectHeading}
             </h2>
-            <Link href="/resume">{content.actions.fullExperience}</Link>
+            <div class="flex flex-wrap items-center gap-3 text-sm">
+              <Link href="/projects">{content.viewAllProjects} →</Link>
+              <span class="text-black/25 dark:text-white/25">/</span>
+              <Link href={resume}>{content.actions.fullExperience}</Link>
+            </div>
           </div>
           <div class="not-prose grid gap-4 md:grid-cols-2">
             {
               content.platformProjects.map((project) => (
-                <article class="rounded-lg border border-black/15 p-5 transition-colors duration-300 ease-in-out hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5">
-                  <h3 class="font-semibold text-black dark:text-white">
-                    {project.name}
-                  </h3>
-                  <p class="mt-3 text-sm leading-7">{project.description}</p>
-                  <ul class="mt-4 flex flex-wrap gap-2 text-xs">
+                <a
+                  href={project.href}
+                  class="group flex flex-col rounded-lg border border-black/15 p-5 transition-colors duration-300 ease-in-out hover:bg-black/[0.03] focus-visible:bg-black/[0.03] dark:border-white/20 dark:hover:bg-white/[0.04] dark:focus-visible:bg-white/[0.04]"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-semibold text-black group-hover:underline group-hover:underline-offset-4 dark:text-white">
+                      {project.name}
+                    </h3>
+                    <span
+                      aria-hidden="true"
+                      class="shrink-0 text-sm text-black/40 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-black dark:text-white/40 dark:group-hover:text-white"
+                    >
+                      →
+                    </span>
+                  </div>
+                  <p class="mt-2.5 flex-1 text-sm leading-7">
+                    {project.description}
+                  </p>
+                  <ul class="mt-4 flex flex-wrap gap-1.5 text-xs">
                     {project.tags.map((tag) => (
-                      <li class="rounded-full border border-black/10 px-2 py-1 dark:border-white/15">
+                      <li class="rounded-full border border-black/10 bg-black/[0.02] px-2.5 py-0.5 dark:border-white/15 dark:bg-white/[0.03]">
                         {tag}
                       </li>
                     ))}
                   </ul>
-                </article>
+                </a>
               ))
             }
           </div>
@@ -106,7 +183,7 @@ const siteTitle = SITE.TITLE;
             </h2>
           </div>
           <article class="md:col-span-2">
-            <ul class="grid gap-x-6 sm:grid-cols-2">
+            <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
               {content.capabilities.map((capability) => <li>{capability}</li>)}
             </ul>
           </article>
@@ -119,7 +196,7 @@ const siteTitle = SITE.TITLE;
             </h2>
           </div>
           <article class="space-y-4 md:col-span-2">
-            <p>{content.delivery}</p>
+            <p class="leading-7">{content.delivery}</p>
             <ul class="not-prose flex flex-wrap gap-2 text-sm">
               {
                 content.customers.map((customer) => (
@@ -132,7 +209,29 @@ const siteTitle = SITE.TITLE;
           </article>
         </section>
 
-        <section class="animate space-y-4">
+        {
+          recentPosts.length > 0 && (
+            <section class="animate space-y-5 border-t border-black/10 pt-10 dark:border-white/15">
+              <div class="flex flex-wrap items-center justify-between gap-y-2">
+                <h2 class="text-xl font-semibold text-black dark:text-white">
+                  {content.writingHeading}
+                </h2>
+                <Link href="/blog">{content.viewAllPosts} →</Link>
+              </div>
+              <ul class="not-prose flex flex-col gap-3">
+                {recentPosts.map((post) => (
+                  <li>
+                    <ArrowCard entry={post} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <section
+          class="animate space-y-4 border-t border-black/10 pt-10 dark:border-white/15"
+        >
           <h2 class="font-semibold text-black dark:text-white">
             {content.contactHeading}
           </h2>

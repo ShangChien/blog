@@ -31,7 +31,6 @@ import Search from "astro-pagefind/components/Search";
 </aside>
 
 <script is:inline>
-  const magnifyingGlass = document.getElementById("magnifying-glass");
   const backdrop = document.getElementById("backdrop");
 
   function openPagefind() {
@@ -53,10 +52,6 @@ import Search from "astro-pagefind/components/Search";
   }
 
   // open pagefind
-  magnifyingGlass?.addEventListener("click", () => {
-    openPagefind();
-  });
-
   document.addEventListener("keydown", (e) => {
     if (e.key === "/") {
       e.preventDefault();
@@ -76,6 +71,7 @@ import Search from "astro-pagefind/components/Search";
 
   // close pagefind when searched result(link) clicked
   document.addEventListener("click", (event) => {
+    if (event.target.closest("#magnifying-glass")) openPagefind();
     if (event.target.classList.contains("pagefind-ui__result-link")) {
       closePagefind();
     }

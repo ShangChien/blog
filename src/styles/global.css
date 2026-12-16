@@ -4,6 +4,53 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Let the system CJK font draw full-width punctuation alongside the Han text.
+   Geist Sans includes narrow glyphs for characters such as U+FF0C and U+3002. */
+@font-face {
+  font-family: "Geist Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-2FFF, U+3040-FEFF, U+FF61-10FFFF;
+}
+
+@font-face {
+  font-family: "Geist Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url("@fontsource/geist-sans/files/geist-sans-latin-500-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-2FFF, U+3040-FEFF, U+FF61-10FFFF;
+}
+
+@font-face {
+  font-family: "Geist Sans";
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-2FFF, U+3040-FEFF, U+FF61-10FFFF;
+}
+
+@font-face {
+  font-family: "Geist Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/geist-sans/files/geist-sans-latin-700-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-2FFF, U+3040-FEFF, U+FF61-10FFFF;
+}
+
+@font-face {
+  font-family: "Geist Sans";
+  font-weight: 800;
+  font-display: swap;
+  src: url("@fontsource/geist-sans/files/geist-sans-latin-800-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-2FFF, U+3040-FEFF, U+FF61-10FFFF;
+}
+
 @theme {
   --font-sans:
     Geist Sans, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
@@ -72,6 +119,24 @@
     @apply prose prose-neutral dark:prose-invert prose-img:mx-auto prose-img:my-auto max-w-full;
     @apply prose-headings:font-semibold;
     @apply prose-headings:text-black dark:prose-headings:text-white;
+    @apply prose-code:before:content-none prose-code:after:content-none;
+  }
+
+  article :not(pre) > code {
+    @apply rounded-xs bg-black/[0.05] px-1.5 py-0.5 font-mono text-[0.86em] font-normal text-black/85 dark:bg-white/[0.09] dark:text-white/90;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
   }
 }
 
@@ -150,6 +215,42 @@ pre {
   @apply scale-90 transition-transform;
 }
 
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.resume-content {
+  overflow-wrap: anywhere;
+}
+
+.resume-content tr > :first-child {
+  white-space: nowrap;
+}
+
+.resume-content > table:last-of-type tr > :nth-child(2),
+.resume-content > .table-wrapper:last-of-type tr > :nth-child(2) {
+  white-space: nowrap;
+}
+
+.resume-content > table:last-of-type tr > :nth-child(n + 3),
+.resume-content > .table-wrapper:last-of-type tr > :nth-child(n + 3) {
+  min-inline-size: 10rem;
+}
+
 @media print {
   header,
   footer,
@@ -161,23 +262,107 @@ pre {
     padding-block: 0 !important;
   }
 
+  main > div {
+    max-width: none;
+    padding: 0;
+  }
+
   body {
     background: white !important;
     color: black !important;
   }
 
-  .resume-content {
-    font-size: 11px;
-    line-height: 1.55;
+  article :not(pre) > code {
+    background: #f2f4f7 !important;
+    color: #1f272e !important;
+    padding: 1px 4px !important;
   }
 
-  .resume-content h1,
-  .resume-content h2,
+  .table-wrapper {
+    overflow: visible !important;
+    container-type: normal;
+  }
+
+  .table-wrapper thead {
+    position: static;
+  }
+
+  .resume-content {
+    opacity: 1 !important;
+    translate: none !important;
+    font-size: 9.9px;
+    line-height: 1.36;
+    color: #1f272e;
+  }
+
+  .resume-content h1 {
+    font-size: 21px;
+    margin: 0 0 2px;
+  }
+
+  .resume-content h2 {
+    font-size: 13px;
+    margin: 9px 0 3.5px;
+    border-bottom: 1px solid #bdcbd3;
+    padding-bottom: 2px;
+    color: #165565;
+  }
+
   .resume-content h3 {
+    font-size: 11.2px;
+    margin: 6px 0 1.5px;
+  }
+
+  .resume-content :is(p, ul, li, table) {
+    margin-block: 1.8px;
+  }
+
+  .resume-content :is(h1, h2, h3) {
     break-after: avoid;
+    page-break-after: avoid;
   }
 
   .resume-content table {
-    font-size: 8px;
+    display: table;
+    width: 100%;
+    table-layout: auto;
+    font-size: 9.3px;
+    line-height: 1.31;
+  }
+
+  .resume-content tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .resume-content > table:last-of-type tr > :nth-child(n + 3),
+  .resume-content > .table-wrapper:last-of-type tr > :nth-child(n + 3) {
+    min-inline-size: 0;
+  }
+
+  .resume-content td,
+  .resume-content th {
+    padding-block: 3px;
+  }
+
+  :lang(zh-CN) .resume-content,
+  :lang(zh) .resume-content {
+    font-size: 10.8px;
+    line-height: 1.44;
+  }
+
+  :lang(zh-CN) .resume-content h2,
+  :lang(zh) .resume-content h2 {
+    font-size: 14px;
+  }
+
+  :lang(zh-CN) .resume-content h3,
+  :lang(zh) .resume-content h3 {
+    font-size: 12px;
+  }
+
+  :lang(zh-CN) .resume-content table,
+  :lang(zh) .resume-content table {
+    font-size: 10.2px;
   }
 }

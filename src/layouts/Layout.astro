@@ -5,18 +5,26 @@ import Footer from "@components/Footer.astro";
 import Pagefind from "@components/PageFind.astro";
 import { SITE } from "@consts";
 
+import type { Locale } from "@lib/i18n";
+
 type Props = {
+  locale?: Locale;
+  image?: string;
   title: string;
   description: string;
 };
 
-const { title, description } = Astro.props;
+const { title, description, image, locale = "zh" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={locale === "en" ? "en" : "zh-CN"}>
   <head>
-    <Head title={`${title} | ${SITE.TITLE}`} description={description} />
+    <Head
+      title={`${title} | ${SITE.TITLE}`}
+      description={description}
+      image={image}
+    />
   </head>
   <body>
     <noscript>
@@ -27,7 +35,7 @@ const { title, description } = Astro.props;
         }
       </style>
     </noscript>
-    <Header />
+    <Header locale={locale} />
     <main>
       <slot />
     </main>

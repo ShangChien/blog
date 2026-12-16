@@ -1,62 +1,113 @@
 # Shangqian Chen
 
-Email: hi@emm.sh  
-GitHub: https://github.com/ShangChien
+[hi@emm.sh](mailto:hi@emm.sh) · [github.com/ShangChien](https://github.com/ShangChien) · Also romanized as **Shang-Chien Chen** (陈尚千)
 
 ## Profile
 
-Algorithm prototyping engineer working on AI molecular research, computational chemistry, and molecular informatics platforms since April 2024. I have end-to-end engineering experience across algorithm prototypes, backend services, database design, frontend interaction, online deployment, and private delivery.
+Algorithm Prototyping Engineer at DP Technology bridging **3D molecular generative modeling** and **full-stack AI-for-Science platform engineering**.
 
-I mainly work on Uni-QSAR, ADMET, Uni-PK, ToxScan, NMR-Solver, and a molecular structure search database, serving as a core developer and platform owner. I am familiar with Python, RDKit, PostgreSQL, Web API design, task orchestration, authentication, MCP tool services, frontend development, and enterprise delivery workflows, and can independently turn research algorithms into commercializable platforms.
+- **Research & Foundation Models**: Focused on inverse molecular design—generating valid, low-strain, synthesizable 3D molecules that satisfy target physical and pharmacological properties. First author of three arXiv preprints—**MolGPF** (a 118-element periodic-table-wide 3D equivariant flow model), **MolGPAO** (a sparse 3D autoregressive octree generator with seamless speculative decoding), and **Loom** (a closed-loop inverse design system uniting interatomic potentials, topological GRPO reinforcement learning, and active quantum-chemical calibration)—with 12 research papers and 10 patents in total.
+- **Systems & Productization**: Experienced across the entire stack from quantized Rust/WebGPU edge inference engines, distributed Python compute pipelines, PostgreSQL + RDKit chemical search, multi-agent orchestration, and industrial GraphRAG, to Vue 3/WebAssembly interfaces and enterprise on-premises deployments.
 
-## Skills
+## Experience
 
-- Python backend development, API design, task orchestration, data processing, model service wrapping, and system integration.
-- RDKit, molecular structure processing, crystal structure data, DFT workflows, feature matching, and format conversion.
-- PostgreSQL schema design, indexing, performance tuning, molecular similarity search, substructure search, and chemical feature matching.
-- Frontend interaction, research platform workflows, authentication, IAM tenant architecture, MCP tool services, and private deployment.
+### DP Technology · Algorithm Prototyping Engineer | Apr 2024 – Present
 
-## Work Experience
+Drive end-to-end delivery from algorithm prototypes and high-performance inference/data runtimes to commercial cloud platforms and enterprise on-premises deployments:
 
-### Algorithm Prototyping Engineer
+- **3D Molecular Generation & Closed-Loop Inverse Design**: Led the research and engineering of MolGPF, MolGPAO, Loom, and the cross-platform Rust/WebGPU inference and alignment suite `molgen-rs`. Addressed surrogate reward hacking in out-of-distribution scaffold regions, cross-scale coordinate gradient interference, and formal-charge artifacts, shipping local hardware-accelerated workflows for 5-fold scaffold-CV modeling, conditional alignment, and 3D conformer inspection.
+- **Cloud Discovery Workbench & Drug/Chemistry Product Suite**: Architected and built Mol-Evo (Uni-QSAR v2), a unified multi-tenant cloud workbench for QSAR modeling and molecular generation. Contributed core backend, frontend, and workflow capabilities to ADMET (druggability profiling), Uni-PK (pharmacokinetic concentration–time simulation), ToxScan (early toxicity screening), and NMR-Solver (NMR-assisted structure elucidation), exposing permission-aware task primitives to AI agents via MCP.
+- **Cheminformatics Search, Multi-Agent Systems & Industrial GraphRAG**: Engineered an enterprise molecular search service on PostgreSQL + RDKit supporting standardized compound registration, versioned fingerprint indexing, and similarity, substructure, and SMARTS queries. Designed Ordin (a model-agnostic Python multi-agent DAG orchestrator), an industrial multi-hop GraphRAG service for battery and materials R&D, and Molio (a cross-host infinite-canvas 2D molecular editor with client-side batch PDF OCR).
+- **Commercial Infrastructure & Enterprise Delivery**: Built platform capabilities for Bohr photon metering and billing, hardware-bound cryptographic leases and VIP licensing, and OIDC/Logto multi-tenant access control. Coordinated algorithm, engineering, and customer teams for validation and private deployments at **Huadong Medicine**, **Renhe Yikang**, **LONGi Green Energy**, **Wanhua Chemical**, and **Capital Medical University**.
 
-DP Technology｜2024.04 - Present
+## Selected Projects
 
-Responsible for the development, construction, deployment, and commercialization support of AI drug discovery and computational chemistry platforms, participating in the full process from prototype validation to platform delivery.
+### Loom · Physics-Grounded 3D Inverse Design & Edge Engine (`ai-loom` / `molgen-rs` / `@shangchien/dsh-plugin-loom`)
 
-- Developed and iterated Uni-QSAR, ADMET, Uni-PK, ToxScan, NMR-Solver, and related platforms, turning algorithm tools into interactive, callable, and deployable products.
-- Built frontend interaction flows to improve molecule upload, task submission, result review, and data analysis experiences for research users.
-- Developed backend databases and APIs covering task management, data storage, result queries, and user permission management.
-- Participated in MCP tool service development, exposing platform capabilities to agents and external systems.
-- Led or deeply contributed to a molecular structure search database supporting similarity search, substructure search, and complex chemical feature matching.
-- Worked with customer-specific research requirements, technical validation, private deployment, and delivery support.
+- **Background**: When property predictors guide molecular generators via reinforcement learning, out-of-distribution errors on unfamiliar scaffolds trigger severe reward hacking (producing strained or unsynthesizable molecules). Propagating molecule-level rewards directly through 0.01 Å coordinate tokens also causes cross-scale gradient interference and spurious zwitterionic charges on 15%–39% of point-cloud structures.
+- **Approach & Method**: Designed a composable four-layer framework that requires zero retraining of external black-box predictors. A heteroscedastic Gaussian-process reachability atlas (GPAtlas) orthogonally separates generator under-exploration from predictor epistemic blindspots: inside trusted regimes, scale-decoupled TopoGRPO updates element selection and coarse spatial topology while machine-learning interatomic potentials (DPA-4 / HyFF) distil equilibrium fine coordinates paired with zero-heavy-displacement valence reconciliation; in blindspots, Murcko-diverse scaffolds are relaxed and routed to DFT calculations to update a 29-D zero-retrain Bayesian residual wrapper. Built the 11-crate Rust + WebGPU / WASM engine `molgen-rs` and the DeepSeek Harness plugin for local 5-fold scaffold-CV training, alignment, and 3D inspection.
+- **Impact**: Narrowed cross-foundation surrogate hacking gaps by **4.6×** on scaffold-disjoint OE62, eliminated spurious zwitterions without displacing heavy atoms, achieved **4.4×–9.65×** blind hit growth across offline and live PBE0/def2-TZVP rounds, and enabled sparse octree weaving to surpass **21.6×** costlier flow-matching baselines in blind quantum hit yield.
 
-## Projects
+### Mol-Evo (Uni-QSAR v2) · Unified Cloud Workbench for QSAR & Molecular Generation
 
-- Uni-QSAR automated quantitative structure-activity relationship modeling platform.
-- ADMET molecular property prediction platform.
-- Uni-PK pharmacokinetic simulation platform.
-- ToxScan toxicity prediction platform.
-- NMR-Solver platform.
-- PostgreSQL + RDKit molecular structure search database.
-- Molio 2D molecular editor: embeddable Vue 3 editor kernel built on RDKit and VRender, with SMILES/MOL/SDF I/O, SVG/PNG export, controlled snapshots, and object/ui/workflow plugin families. Published as `@shangchien/molio`; live demo at https://molio.emm.sh/, docs at https://molio.emm.sh/docs/.
+- **Background**: Across iterative molecular screening campaigns, dataset curation, successive model fine-tuning, candidate generation, and multi-property scoring are often scattered across ad-hoc scripts, making large chemical tables slow to validate and breaking lineage between candidate hits, training splits, and parent models.
+- **Approach & Method**: Re-architected a multi-tenant workflow control plane and web console (Vue 3, FastAPI, PostgreSQL, S3/RustFS object storage, and containerized compute sandboxes). Client-side Web Workers run RDKit WASM to validate and preview CSV/SDF files up to 250 MiB instantly, seamlessly switching to resumable multipart uploads and streaming server-side validation for larger datasets. Linked versioned datasets, automated QSAR training, parent-tracked successive fine-tuning, FunMG reference-guided generation, multi-model batch screening, and fragment attribution into one auditable ledger, backed by snapshot-frozen multi-volume export queues and user-scoped MCP tools.
+- **Impact**: Established end-to-end reproducible lineage from raw experimental tables to screened candidates and attributions, verified across **100k-to-1M-row** throughput benchmarks, multi-generation tensor parity checks, and multi-channel enterprise identity (OIDC/Logto/Bohrium) E2E suites.
 
-## Commercialization and Delivery
+### Industrial Materials GraphRAG · Multi-Hop Evidence Retrieval Across R&D Documents
 
-Capabilities include Bohr photon billing support, VIP License authorization, trial-domain applications, authentication and permission management, private deployment, customer environment adaptation, issue diagnosis, platform validation, and delivery documentation.
+- **Background**: Investigating an anomalous material batch in battery and advanced-materials manufacturing requires cross-referencing bills of materials (BOM), certificates of analysis (COA), kiln/milling logs, and SOP redline clauses. Standard vector RAG misses exact chemical formulas (e.g., `LiOH·H2O`, non-stoichiometric precursors) and 15+ column multi-page wide-table alignments, and cannot traverse multi-document causal chains.
+- **Approach & Method**: Built a primitive-oriented ingestion and hybrid retrieval service spanning PostgreSQL, Milvus, Neo4j, and RustFS object storage. Designed a three-stage Redis BullMQ pipeline (rate-limited submission → zero-sleep time-wheel polling → concurrency-gated ingestion) with optimistic task fencing and four-store compensating rollbacks. Flattened spanning/multi-page tables into Row-KV digests, grouped regulatory articles atomically with sub-clauses, offloaded cold parse trees and 200-DPI cropped figures to object storage, combined < 15 ms/doc deterministic ledger entity extraction (with equipment alias normalization) and optional LLM causal triplets, and fused formula-aware full-text search, asymmetric vector search, and 1–4 hop graph traversal under strict `kbIds ∪ fileIds` scope isolation.
+- **Impact**: Cut per-document PostgreSQL cold storage volume by **> 99%** while enabling one-query traceability from anomalous batch metrics through raw material lots and processing equipment to governing SOP redline clauses, backed by exact PDF page, table-row, and figure evidence.
 
-Customers supported include Huadong Medicine, Renhe Yikang, LONGi Green Energy, Wanhua Chemical, and Capital Medical University.
+### Ordin · Model-Agnostic Multi-Agent Orchestration Library
 
-## Education
+- **Background**: Complex scientific inquiries require running parallel literature searches, table audits, and computational tools while revising plans as intermediate findings emerge—yet typical agent frameworks tightly couple LLM providers, storage backends, and prompt logic, complicating mid-flight cancellation and atomic replanning.
+- **Approach & Method**: Created a model-neutral, single-process-lifecycle Python orchestration library (`pip install ordin`). Both root coordinators and specialist agents share a single `Agent` abstraction and multi-turn context/tool/artifact lifecycle while providers, persistence stores, object stores, and event brokers remain isolated in the runtime container. The root agent constructs a Task DAG via controlled tools to schedule concurrent child agents, await first or all results, and cooperatively cancel obsolete branches before atomically committing plan revisions.
+- **Impact**: Unified direct single-turn responses and dynamic multi-branch research investigations behind deterministic runtime event streams, structured outputs, and recoverable artifact lineage.
 
-### Soochow University
+### [Molio](https://molio.hal9k.one/) · Cross-Host Infinite-Canvas Molecular Editor & Browser Batch PDF OCR
 
-M.S. in Materials Science and Engineering｜2018.09 - 2021.06
+- **Background**: Curating chemical structures from multi-page papers and patents is slowed by single-molecule sketchboxes that struggle with full reaction schemes, while cloud OCR services require uploading confidential PDFs and lack side-by-side crop verification before committing edits.
+- **Approach & Method**: Independently built a headless chemical editing core (`EditorSession`) powered by RDKit WebAssembly as the single source of chemical truth, driving both an infinite Canvas2D workspace and crisp SVG/PNG exports across Web/PWA, Tauri desktop, and Office Add-in hosts with reaction routes, IndexedDB draft recovery, and SMILES/MOL/SDF/CDXML exchange. Engineered a zero-upload dual-Worker browser OCR pipeline: PDF.js offscreen rendering extracts vector and raster layout hints to guide adaptive overlapping tiles for MolDet, followed by KV-cached MolParser (ONNX WebGPU/WASM) decoding into E-SMILES for side-by-side crop review, atomic canvas insertion, and direct RDKit deduplication in Mol-Evo.
+- **Impact**: Enables private client-side structure extraction on 100 MiB multi-page PDFs; layout-guided tiling reduced detector invocations on an 11-page multi-molecule paper benchmark from **143 to 28** with zero missed structures, cutting end-to-end latency on Apple M5 from **11.8s to 7.0s** (WebGPU) and **57.4s to 18.5s** (WASM).
 
-### Yancheng Institute of Technology
+## Technical Stack & Education
 
-B.S. in New Energy Materials and Devices｜2014.09 - 2018.06
+- **3D Generative Modeling & Scientific ML**: PyTorch, SE(3)-equivariant flow matching, 3D autoregressive octrees, speculative decoding, GRPO reinforcement learning, Gaussian-process uncertainty calibration, machine-learning interatomic potentials (DPA-4 / HyFF), DFT / GPU4PySCF.
+- **Cheminformatics & Backend Systems**: Python, FastAPI, RDKit, PostgreSQL (molecular fingerprint indexing & chemical search), Milvus, Neo4j, Redis BullMQ, multi-agent orchestration (Ordin), MCP tool servers, OIDC/Logto multi-tenancy, and on-premises delivery.
+- **Edge Inference & Scientific Frontend**: Rust, WebGPU (`wgpu`), WebAssembly, ONNX Runtime Web, Vue 3, TypeScript, Canvas2D / SVG chemical rendering, Tauri, and Office Add-ins.
+- **Soochow University** · M.S. in Materials Science and Engineering | Sep 2018 – Jun 2021 (Computational Materials Science, DFT, Multiscale Simulation, Machine Learning)
+- **Yancheng Institute of Technology** · B.S. in New Energy Materials and Devices | Sep 2014 – Jun 2018
 
-## Publications and Patents
+## First-Author Preprints
 
-Participated in 9 academic publications and 10 published or granted patents/design patents across pharmacokinetics, organic semiconductor representation learning, molecule structure recognition, force-field parametrization, molecular property prediction, computational materials research, OLED materials, phosphors, and silver nanowires.
+### [MolGPF: A Periodic-Table-Wide Generative Pre-trained Flow Model for 3D Molecules](https://arxiv.org/abs/2612.00782)
+
+**Shangqian Chen**, Guojiang Zhao, Jiawen Wang, Jiankun Wang, Hongshuai Wang, Zhifeng Gao, Linfeng Zhang  
+arXiv:2612.00782 · 2026-12 · [GitHub / PyPI (`molgpf`)](https://github.com/ShangChien/molgpf)
+
+To overcome narrow main-group vocabularies, missing coordinate bonds, and costly from-scratch per-task training in 3D flow models, we curated a unified five-source corpus of **4.86M** equilibrium conformers and pretrained a pure-PyTorch SE(3)-equivariant continuous–discrete flow foundation model spanning **all 118 periodic-table elements**, 11 formal charges (−4 to +6), and explicit organometallic dative bonds (L→M). Combining a 34-D periodic-table bilinear readout, chirality-preserving size-adaptive SO(3) Kabsch coupling, and an overshoot-free 25-step α-space solver—alongside an algebraically factorized `Q8_0` Rust + WebGPU runtime (`molgpf-rs`, −31.5% to −34.9% FLOPs, 48.2 MB for 40.2M parameters)—MolGPF establishes strictly monotonic scaling from 4.23M to 40.19M parameters, rescues transition-metal complexes from small-data structural collapse via LoRA (5.5% → 76.8% valid, **39.3×** single-fragment connectivity, **−57.6%** frontier-gap error), and surpasses 6-model PropMolFlow on QM9 by **44.7%–61.2%** at **12×–24×** lower training compute.
+
+### [Weaving 3D Physics and Property Models on a Self-Improving Molecular Loom](https://arxiv.org/abs/2611.38107)
+
+**Shangqian Chen**, Guojiang Zhao, Yu Zeng, Xinye Li, Hongshuai Wang, Zhifeng Gao, Linfeng Zhang  
+arXiv:2611.38107 · 2026-11 · PyPI (`ai-loom`)
+
+Addressing non-retrainable enterprise black-box predictors, out-of-distribution reward hacking, and point-cloud coordinate gradient interference, **Loom** mounts differentiable 3D predictors, QSAR ensembles, medicinal chemistry rules, and hot-swappable universal MLIPs (DPA-4 / HyFF) behind a monotonic critic bus without modifying predictor weights. A heteroscedastic Gaussian-process reachability atlas (GPAtlas) decouples generator dispersion from predictor epistemic uncertainty—restricting zero-DFT TopoGRPO topological alignment and detached coordinate distillation to trusted intervals while routing Murcko-diverse blindspot scaffolds to outer-loop DFT calibration via zero-retrain Bayesian residual wrappers. Across scaffold-disjoint OE62, Loom narrows surrogate hacking gaps by **4.6×**, eliminates spurious zwitterions with zero heavy-atom displacement, and delivers **4.4×–9.65×** blind hit growth over live PBE0/def2-TZVP rounds.
+
+### [MolGPAO: Molecular Generative Pre-trained Autoregressive Octrees with Seamless Speculative Decoding](https://arxiv.org/abs/2611.33985)
+
+**Shangqian Chen**, Guojiang Zhao, Zheng Cheng, Jiankun Wang, Hongshuai Wang, Zhifeng Gao, Linfeng Zhang  
+arXiv:2611.33985 · 2026-11 · [GitHub / PyPI (`molgpao`)](https://github.com/ShangChien/molgpao)
+
+To resolve Morton-seam coordinate jumps, leaf-dominated compute waste (> 70% FLOPs), and internal critic shortcut collapse in O(N log N) octree autoregression, **MolGPAO** produces one molecule per prompt using zero external surrogates, zero RL, and zero inference-time MLIP relaxation. It unites scale-free atom-budget modulation, a vectorized pause-and-gather speculative funnel (freeing 75%–80% of KV memory before leaf decoding), a contrast-supervised equivariant multipole process critic, and a sub-millisecond SE(3) seam-healing refiner with zero-displacement valence reconciliation. Single-output MolGPAO lifts drug-scale GEOM-Drugs valid-connected yield **6.78×** to **86.2%**, decodes 100-atom molecules up to **7.3×** faster than 100-step FlowMol, beats 6-model PropMolFlow on QM9 at **362×** lower training compute, and doubles live PBE0/def2-TZVP quantum hit yield on OE62 at **92.8×** lower compute.
+
+## Journal and Conference Papers
+
+| Date    | Citation                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-03 | Cui, Y.; Ji, X.; Guo, W.; **Chen, S.**; Shen, T.; Chen, L.; Ke, G.; Jin, C.; Gao, Z.; Sun, W. **Toward Generalizable Data-Driven Pharmacokinetics with Interpretable Neural ODEs.** _Journal of Chemical Information and Modeling_, 2026, 66(5), 2640-2650. [DOI 10.1021/acs.jcim.5c02924](https://doi.org/10.1021/acs.jcim.5c02924).                                                                                                  |
+| 2025-10 | Zhao, G.; Ou, Q.; Zhao, Z.; **Chen, S.**; Lin, H.; Ji, X.; Wang, Z.; Wang, H.; Cai, H.; Wu, L.; Lu, S.; Yang, F.; Wen, Y.; Zhang, Y.; Ma, H.; Gao, Z.; Cheng, Z.; E, W. **Virtual characterization via knowledge-enhanced representation learning: from organic conjugated molecules to devices.** _npj Computational Materials_, 2025, 11, Article 308. [DOI 10.1038/s41524-025-01788-y](https://doi.org/10.1038/s41524-025-01788-y). |
+| 2025-10 | Fang, X.; Wang, J.; Cai, X.; **Chen, S.**; Yang, S.; Tao, H.; Wang, N.; Yao, L.; Zhang, L.; Ke, G. **MolParser: End-to-end Visual Recognition of Molecule Structures in the Wild.** In _Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)_, 2025, pp. 24528-24538. [arXiv:2411.11098](https://arxiv.org/abs/2411.11098).                                                                                  |
+| 2025-07 | Zhao, G.; Hu, T.; Zhang, Y.; Wang, H.; Wu, L.; Lu, S.; Yang, F.; **Chen, S.**; Gao, Z.; Wang, X.; Cheng, Z. **Data-Driven Parametrization of All-Atom Force Fields for Organic Semiconductors.** _Journal of Chemical Information and Modeling_, 2025, 65(14), 7632-7638. [DOI 10.1021/acs.jcim.5c00291](https://doi.org/10.1021/acs.jcim.5c00291).                                                                                    |
+| 2025-07 | Ou, Q.; Wang, H.; Zhuang, M.; **Chen, S.**; Liu, L.; Wang, N.; Gao, Z. **High-accuracy physical property prediction for pure organics via molecular representation learning: bridging data to discovery.** _npj Computational Materials_, 2025, 11, Article 224. [DOI 10.1038/s41524-025-01720-4](https://doi.org/10.1038/s41524-025-01720-4).                                                                                         |
+| 2022-11 | Wang, J.; **Chen, S.**; Yang, Y.; Yu, Y.; Dong, H.; Li, Y. **Bulk structure of Si₂BN predicted by computational approaches.** _Diamond and Related Materials_, 2022, 130, 109530. [DOI 10.1016/j.diamond.2022.109530](https://doi.org/10.1016/j.diamond.2022.109530).                                                                                                                                                                  |
+| 2021-12 | Zheng, F.; Ji, Y.; Dong, H.; Liu, C.; **Chen, S.**; Li, Y. **Edge Effect Promotes Graphene-Confining Single-Atom Co-N₄ and Rh-N₄ for Bifunctional Oxygen Electrocatalysis.** _The Journal of Physical Chemistry C_, 2022, 126(1). [DOI 10.1021/acs.jpcc.1c07691](https://doi.org/10.1021/acs.jpcc.1c07691).                                                                                                                            |
+| 2021-05 | **Chen, S.**; Zheng, F.; Feng, J.; Dong, H.; Li, Y. **Theoretical study on single-side fluorinated graphene for lithium storage.** _Applied Surface Science_, 2021, 560, 150033. [DOI 10.1016/j.apsusc.2021.150033](https://doi.org/10.1016/j.apsusc.2021.150033).                                                                                                                                                                     |
+| 2017-02 | Yue, L.; Pan, X.; **Chen, S.**; Song, J.; Liu, C.; Luo, G.; Guan, R.; Zhang, W. **High lithium storage capacity achieved by regulating monodisperse C/In₂O₃ nanosheet composite with double phases.** _Materials Chemistry and Physics_, 2017, 193, 89-98. [DOI 10.1016/j.matchemphys.2017.02.020](https://doi.org/10.1016/j.matchemphys.2017.02.020).                                                                                 |
+
+## Invention and Design Patents
+
+| Publication date | Patent No.       | Title                                                                                                 | Applicant / Patent holder                                          | Inventors / Designers                                                                                         |
+| ---------------- | ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| 2026-03-10       | **CN309838456S** | Graphical user interface for quantitative structure-activity prediction on electronic equipment       | Beijing DP Technology Co., Ltd.                                    | Jin Peng, Ji Xiaohong, **Chen Shangqian**, Cui Yaning, Wang Hongshuai, Gao Zhifeng, Zhang Linfeng, Sun Weijie |
+| 2025-09-23       | **CN117327106B** | Boron-containing organic compound and organic electroluminescent device containing the same           | Jiangsu Sunera Technology Co., Ltd.                                | **Chen Shangqian**, Zhang Fuguang, Hou Meihui, Cao Xudong                                                     |
+| 2025-05-30       | **CN118206574B** | Boron-containing organic compound and organic electroluminescent device prepared from the same        | Huawei Technologies Co., Ltd.; Jiangsu Sunera Technology Co., Ltd. | Cao Xudong, Zhan Ge, Wu Jiang, Liang Xiao, **Chen Shangqian**, Duan Lian                                      |
+| 2025-04-04       | **CN118084952B** | Boron-containing organic compound and organic electroluminescent device prepared from the same        | Jiangsu Sunera Technology Co., Ltd.                                | **Chen Shangqian**, Cao Xudong, Duan Lian                                                                     |
+| 2025-03-28       | **CN119708023A** | Boron-containing resonance organic compound and organic electroluminescent device containing the same | Jiangsu Sunera Technology Co., Ltd.                                | **Chen Shangqian**                                                                                            |
+| 2024-06-18       | **CN118206575A** | Boron-containing organic compound and organic electroluminescent device prepared from the same        | Huawei Technologies Co., Ltd.; Jiangsu Sunera Technology Co., Ltd. | Cao Xudong, Liang Xiao, Zhan Ge, **Chen Shangqian**, Wu Jiang, Duan Lian                                      |
+| 2023-06-30       | **CN116354943A** | Compound containing triazine and dibenzofive-membered-ring structure and application thereof          | Jiangsu Sunera Technology Co., Ltd.                                | **Chen Shangqian**, Sang Shenglong, Cao Xudong                                                                |
+| 2023-02-24       | **CN115710265A** | Arylamine organic compound and application thereof                                                    | Jiangsu Sunera Technology Co., Ltd.                                | **Chen Shangqian**, Tang Dandan, Cui Ming                                                                     |
+| 2019-01-08       | **CN106281313B** | Silicate phosphor, preparation method, and application                                                | Yancheng Institute of Technology                                   | Guan Rongfeng, Zhang Jinpeng, Chi Xianhu, Shao Rong, Wang Jialiang, **Chen Shangqian**, Zhao Yuan, Li Yu      |
+| 2016-11-09       | **CN106077704A** | Ultra-long silver nanowire, preparation method, and application                                       | Yancheng Institute of Technology                                   | Guan Rongfeng, Zhang Jinpeng, Chi Xianhu, Shao Rong, Wang Jialiang, **Chen Shangqian**, Zhao Yuan, Li Yu      |

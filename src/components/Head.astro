@@ -2,15 +2,6 @@
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 
-import "@fontsource/geist-sans/100.css";
-import "@fontsource/geist-sans/200.css";
-import "@fontsource/geist-sans/300.css";
-import "@fontsource/geist-sans/400.css";
-import "@fontsource/geist-sans/500.css";
-import "@fontsource/geist-sans/600.css";
-import "@fontsource/geist-sans/700.css";
-import "@fontsource/geist-sans/800.css";
-import "@fontsource/geist-sans/900.css";
 import "@fontsource/geist-mono/100.css";
 import "@fontsource/geist-mono/200.css";
 import "@fontsource/geist-mono/300.css";
@@ -77,6 +68,7 @@ const { title, description, image = "/platform-hero.png" } = Astro.props;
     animate();
     updateThemeButtons();
     addCopyCodeButtons();
+    wrapAccessibleTables();
     setGiscusTheme();
 
     const backToTop = document.getElementById("back-to-top");
@@ -230,6 +222,7 @@ const { title, description, image = "/platform-hero.png" } = Astro.props;
     }
 
     for (let codeBlock of codeBlocks) {
+      if (codeBlock.querySelector(".copy-code")) continue;
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
@@ -246,6 +239,25 @@ const { title, description, image = "/platform-hero.png" } = Astro.props;
       copyButton?.addEventListener("click", async () => {
         await copyCode(codeBlock, copyButton);
       });
+    }
+  }
+
+  function wrapAccessibleTables() {
+    const tables = Array.from(document.querySelectorAll("article table"));
+    for (const table of tables) {
+      if (table.parentElement?.classList.contains("table-wrapper")) continue;
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-wrapper";
+      wrapper.setAttribute("tabindex", "0");
+      wrapper.setAttribute("role", "region");
+      let prev = table.previousElementSibling;
+      while (prev && !/^H[1-6]$/.test(prev.tagName)) {
+        prev = prev.previousElementSibling;
+      }
+      const label = prev?.textContent?.trim() || "Data table";
+      wrapper.setAttribute("aria-label", label);
+      table.parentNode?.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
     }
   }
 

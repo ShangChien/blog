@@ -1,12 +1,47 @@
 ---
-title: "Molio"
-description: "Vue 3 embeddable 2D molecular editor kernel built on RDKit, VRender, and a plugin runtime."
-date: "2026-06-30"
-demoURL: "https://molio.emm.sh/"
+title: "Molio · 跨宿主无限画布分子编辑器与浏览器端 PDF 批量 OCR"
+description: "以 RDKit WebAssembly 为唯一化学语义权威，一套无头内核横跨 Web、桌面与 Office 加载项，并在纯浏览器本地实现百兆级多页文献结构式批量检测、识别与核对闭环。"
+date: "2026-12-12"
+demoURL: "https://molio.hal9k.one/"
 ---
 
-[Molio](https://molio.emm.sh/) is an embeddable 2D molecular drawing board for host applications, research tools, and business workflows.
+在化学、药物与有机材料研发中，“画分子”和“从文献里把分子扒下来”是每天都在发生的高频动作。然而现有工具链长期存在两个割裂痛点：
 
-The editor is built around a Vue 3 `MolEditor` component with controlled snapshots, ref methods, and events so parent apps can drive undo, redo, reset, file import, export, save, and share flows. RDKit powers SMILES, MOL/SDF, and RDKitJSON handling, explicit hydrogen toggling, and SVG/PNG export in the browser.
+1. **传统分子画板局限于孤立单画框，且跨平台语义不一致**：整理复杂多步合成路线、反应机理与图文批注时空间局促；Web 端、桌面端与文档插件往往维护不同渲染代码，导出的矢量图与画布所见经常存在键角、楔形键或缩写基团偏差。
+2. **从论文和专利 PDF 提取分子缺乏“隐私安全 + 人工核对”闭环**：把未公开专利或内部报告上传到外部在线 OCR 服务存在泄密风险；而纯命令行批量识别工具只吐出一堆 SMILES 文本，一旦立体化学或马库什（Markush）取代基识别有误，研究人员很难快速翻回几十页 PDF 找到原图逐一核实。
 
-Plugin families for object, UI, and workflow extensions let hosts customize editor behavior without forking the core. The package ships as `@shangchien/molio`, with a live demo at [molio.emm.sh](https://molio.emm.sh/) and API docs at [molio.emm.sh/docs](https://molio.emm.sh/docs/).
+为此，我独立设计并开发了 **[Molio](https://molio.hal9k.one/)**（在线应用：[app.molio.hal9k.one](https://app.molio.hal9k.one/)）——一款以 **RDKit WebAssembly** 为底层化学权威的跨宿主无限画布分子编辑器，并在浏览器本地集成了多页 PDF 结构式批量视觉识别工作流。
+
+## 核心架构：单一化学权威与跨宿主无头编辑内核
+
+Molio 在架构上严守**“化学语义、事务状态、UI 控制与图形渲染四层解耦”**：
+
+- **无头编辑会话（Headless `EditorSession` & `Workbench`）**：所有化学编辑、子图抽取封氢、立体化学映射、反应路线组织以及撤销/重做历史均收敛在无 UI 依赖的核心层。底层由定制编译的 **RDKit MinimalLib WASM** 担任唯一化学语义权威（全程无需远端服务器即可离线运行，并通过严格校验和与失败原子性测试）。
+- **单一渲染计划（Shared Render Plan）驱动多端输出**：交互式无限画布（Canvas2D）与导出引擎（SVG / 高清 PNG）消费完全一致的几何渲染计划，彻底消除“画布上看着对、导出来跑偏”的问题。
+- **一套内核横跨多宿主**：共享 Vue 3 控制层同时适配 **Web / PWA**（支持 IndexedDB 自动草稿保存与崩溃恢复）、**Tauri 桌面应用**（原生文件关联与系统剪贴板深度桥接）以及 **Microsoft Office 三宿主加载项**，并支持 SMILES、MOL/V3000、SDF、RGfile、RXN 及受支持 CDXML 格式的数据交换，也可通过 `@shangchien/molio` 嵌入第三方科研平台。
+
+## 浏览器端离线批量 OCR：从多页 PDF 到可编辑分子库
+
+结合团队在计算机视觉顶会发表的 **[MolParser（ICCV 2025）](https://arxiv.org/abs/2411.11098)** 研究成果，我在 Molio 前端构建了一套**文件零上传、纯浏览器本地执行**的图片/摄像头拍照与百兆级 PDF 批量分子识别管线。
+
+### 1. 为什么在浏览器里跑多页 PDF 分子识别很难？
+
+如果简单地把一页 200-DPI 的高清论文页面直接缩放到检测模型输入尺寸，文中的小尺寸分子结构会模糊漏检；反过来，如果对每一页都无脑切满 50% 重叠的密集滑窗网格，一份十几页的 PDF 就会触发上百次神经网络推理，不仅在轻薄本上耗时近一分钟，还会占用大量栅格内存并产生跨分块边缘截断伪框。
+
+### 2. 思路与方法：版面引导自适应分块 + 增量 KV Cache 解码
+
+我通过**双后台 Worker 流水线**与两项针对性优化解决了精度、速度与内存的三角矛盾：
+
+- **离屏 PDF 渲染与版面提示引导分块（Layout-Guided Tiling）**：专用 `pdf-render.worker` 在 `OffscreenCanvas` 中以 200 DPI 逐页渲染（单页处理完立即释放完整像素缓冲，仅保留裁图与坐标框）。在同一遍 PDF.js 渲染过程中，系统自动收集页面内的位图与矢量路径包围盒（剔除简单背景矩形与单横竖分隔线）：
+  - 先用 `MolDet-Doc` 执行一次整页扫描；
+  - 仅在存在矢量/图形区域或整页弱候选（置信度 `0.05–0.25`）的区域按需生成 960 px 重叠补检窗口，对纯文本无图页仅扫描 1 次即跳过；
+  - 自动过滤分块内侧边缘被截断的残缺框，映射回页面坐标后按 IoU 与近尺寸包含关系去重（优先保留完整整页框）。
+- **带单分子增量 KV Cache 的 ONNX 双图解码**：将 `MolParser` 拆分为 `decoder-init.onnx`（计算图像交叉注意力 K/V 与首步输出）和 `decoder-step.onnx`（仅输入最新 token 并复用历史自注意力/交叉注意力缓存）。在 WebGPU 后端下，编码特征与 KV 缓存全程驻留显存 Buffer，仅取回轻量 logits 选词；同时在空闲时后台静默校验 SHA-256 并写入浏览器 Cache Storage，二次打开即刻复用。
+- **“预览核对 → 严格化学事务提交”安全闭环**：推理 Worker 绝不直接篡改画布，而是输出页码、定位框、原图裁图与原始 `E-SMILES` 供研究人员并排比对键型、立体中心与缩写基团；确认无误后才作为一次原子化学事务写入无限画布（可随时 Undo），也可一键导出 JSON 或直连 **[Mol-Evo 云工作台](/projects/mol-evo)** 完成 RDKit 标准化清洗、去重与 QSAR 建库。
+
+## 实测效果
+
+在 11 页多分子学术论文（人工逐页核定 16 处分子结构）的端到端回归基准上：
+
+- **召回率与跨后端一致性**：单纯整页检测仅检出 11 处（漏检 5 处微小结结构），启用版面引导分块后 **16 处结构全部精准召回（IoU ≥ 0.5 一对一匹配、零重复框）**，且 WebGPU、WASM 与隐藏 Canvas 回退路径生成的 16 条 E-SMILES **逐字 100% 一致**；
+- **显著推理提速**：相比固定密集网格，版面引导筛选将整份文档的检测调用从 **143 次大幅削减至 28 次**（8 个无分子页各仅扫描 1 次）。在 Apple M5 实测（含冷启动初始化）中，WebGPU 端到端总耗时从 **11.8 秒降至 7.0 秒**，纯 CPU WASM 模式从 **57.4 秒大幅降至 18.5 秒**。

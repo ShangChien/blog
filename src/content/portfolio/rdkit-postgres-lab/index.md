@@ -1,10 +1,41 @@
 ---
-title: "RDKit PostgreSQL Lab"
-description: "Small reproducible notes for molecular fingerprints, indexing strategies, and SQL query patterns."
-date: "2026-06-08"
-repoURL: "https://github.com/yourname/rdkit-postgres-lab"
+title: "PostgreSQL + RDKit 分子结构检索与 AI 药物研发产品矩阵"
+description: "构建保留原始结构与版本化指纹审计链的企业级分子检索底座，并支撑 ADMET、Uni-PK、ToxScan、NMR-Solver 等平台产品的工程落地与私有化交付。"
+date: "2026-12-10"
 ---
 
-RDKit PostgreSQL Lab is a collection of focused experiments around molecular search and relational data modeling.
+在企业级 AI 药物研发与功能材料平台中，算法模型往往只是冰山露出水面的一角。真正决定一套平台能否在药企和化工龙头内网长期稳定运转的，是底层的**化学结构数据基础设施**与**面向具体科研场景的产品化工作流**。
 
-It is intended as a companion repository for blog posts on fingerprint storage, search performance, and data quality.
+自 2024 年加入深势科技以来，我一方面主导或核心构建了基于 **PostgreSQL + RDKit** 的高性能分子结构检索与化合物注册服务，另一方面深度参与了 **ADMET、Uni-PK、ToxScan、NMR-Solver** 等多款核心产品的全栈研发、商业化体系接入与头部客户私有化交付。
+
+## 一、PostgreSQL + RDKit 企业级分子结构检索服务
+
+### 背景痛点：为什么不能把分子当普通字符串存进数据库？
+
+同一个化学分子往往有无数种非规范 SMILES 写法，还涉及盐拆分、互变异构体（Tautomer）、电荷中和以及立体化学标记差异。如果在入库时直接覆盖原始结构，或者在业务代码里临时循环调 RDKit 做子结构匹配，不仅在十万至百万级分子库上查询动辄超时，一旦标准化规则升级，还会导致历史实验指标与模型特征再也对不上号。
+
+### 方法与数据架构
+
+我们将分子数据表设计为**“不可变原始登记层 + 带版本号的派生化学物化层”**：
+
+1. **双轨结构存储与确定性标准化审计**：完整保留研究人员上传的原始 MOL/SDF/SMILES 字节与来源批次，通过带明确版本号（`standardizer_version`）的 RDKit 清洗管线派生规范化母核结构、InChIKey 与分子量/脂水分配系数等基础理化属性，保证“任何时候都能查清两个批次为何被归并或拆分”。
+2. **多指纹索引与混合化学检索**：基于 RDKit PostgreSQL 扩展与 GiST 索引，针对不同科研检索意图定制指纹与查询计划：
+   - **分子相似度检索**：基于 Morgan（ECFP）与拓扑扭转指纹的 Tanimoto / Dice 阈值高效过滤，支撑苗头化合物（Hit）近邻扩展与多样性聚类；
+   - **精确子结构与复杂 SMARTS 特征匹配**：支持药效团骨架筛选、反应活性警示基团（PAINS / 毒性警示子结构）扫描及多条件理化属性联合过滤；
+   - **异步重算与幂等回填**：当清洗策略或指纹版本（`fingerprint_version`）迭代时，由后台作业按版本差量重算派生列，避免在线锁表或特征与源结构失步。
+
+## 二、AI 药物评估与化学解析产品矩阵落地
+
+围绕早期药物发现与化学结构解析的关键节点，我跨前端交互、FastAPI 后端、异步调度与模型服务封装参与建设了多款领域平台：
+
+- **ADMET（成药性综合评估平台）**：覆盖药物吸收、分布、代谢、排泄与基础毒性数十项指标的批量预测、雷达图多维可视化与红黄绿风险分级筛选，帮助药化团队在合成前快速淘汰成药性缺陷候选。
+- **Uni-PK（可解释药代动力学模拟平台）**：结合数据驱动与可解释神经常微分方程（相关合作成果发表于 _Journal of Chemical Information and Modeling_, 2026），将复杂的体内药时曲线（浓度—时间动态演化）预测与药代参数估算封装为直观的在线模拟与对比分析工作流。
+- **ToxScan（早期毒性风险筛查平台）**：面向药物研发早期的多终点毒性预测、警示子结构定位与批次报告管理，降低后期临床前安全性折损风险。
+- **NMR-Solver（核磁共振辅助结构解析平台）**：打通核磁谱图数据解析服务与交互式化学结构推导界面，辅助合成与天然产物研究人员快速核验与确认分子结构。
+
+## 三、商业化底座与头部企业私有化交付
+
+让科研算法真正变成可商业化交付的软件产品，还必须补齐计费、授权、多租户安全与复杂内网环境适配：
+
+- **计量授权与企业权限体系**：落地 Bohr 光子计量扣费对接、VIP License 许可校验与硬件绑定加密租约、域名版试用审批流，以及基于 IAM / OIDC 的多租户资源隔离架构。
+- **一线客户联合验证与私有化交付**：协调算法、前后端与运维交付团队，针对医药与新能源新材料企业的异构内网硬件、对象存储与安全合规要求完成定制适配与现场技术验证，成功支撑 **华东医药**、**仁和益康**、**隆基绿能**、**万华化学**、**首都医科大学** 等标杆客户的落地使用。
